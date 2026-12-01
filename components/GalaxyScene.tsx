@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { createGalaxyGeometry, type GalaxyParams } from "@/lib/galaxy";
+import { createGalaxyGeometry, createSatellites, type GalaxyParams } from "@/lib/galaxy";
+import { createBlackHole, type BlackHole } from "@/lib/blackHole";
 
 interface Props {
   params: GalaxyParams;
@@ -17,6 +18,7 @@ export default function GalaxyScene({ params, autoRotate }: Props) {
   autoRotateRef.current = autoRotate;
 
   // Scene, camera, renderer and animation loop: created once.
+  // (Satellites use the initial params; the sliders reshape only the main galaxy.)
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
@@ -45,6 +47,28 @@ export default function GalaxyScene({ params, autoRotate }: Props) {
     const points = new THREE.Points(new THREE.BufferGeometry(), material);
     pointsRef.current = points;
     scene.add(points);
+
+    // Supermassive black hole at the heart of the main galaxy.
+    const holes: BlackHole[] = [];
+    const core = createBlackHole(0.28);
+    holes.push(core);
+    points.add(core.object);
+
+    // 10 smaller galaxies living inside the main one, each with its own black hole.
+    const satellites = createSatellites(params).map((spec) => {
+      const pivot = new THREE.Group(); // rotates around the main core
+      const holder = new THREE.Group(); // sits on the orbit, tilted
+      holder.position.x = spec.orbitRadius;
+      holder.rotation.copy(spec.tilt);
+      const mini = new THREE.Points(createGalaxyGeometry(spec.params), material);
+      const hole = createBlackHole(spec.blackHoleSize, spec.params.insideColor);
+      holes.push(hole);
+      holder.add(mini, hole.object);
+      pivot.add(holder);
+      pivot.rotation.y = spec.orbitAngle;
+      points.add(pivot);
+      return { pivot, mini, speed: spec.orbitSpeed, spin: Math.sign(spec.params.spin) };
+    });
 
     const clock = new THREE.Clock();
     const pointer = new THREE.Vector2();
@@ -79,6 +103,12 @@ export default function GalaxyScene({ params, autoRotate }: Props) {
       // Subtle parallax that follows the pointer.
       points.rotation.x += (pointer.y * 0.25 - points.rotation.x) * 0.03;
 
+      for (const s of satellites) {
+        s.pivot.rotation.y += delta * s.speed;
+        s.mini.rotation.y -= delta * 0.6 * s.spin;
+      }
+      for (const h of holes) h.update(delta);
+
       if (bangStart >= 0) {
         const t = clock.getElapsedTime() - bangStart;
         if (t < 0.6) {
@@ -109,11 +139,14 @@ export default function GalaxyScene({ params, autoRotate }: Props) {
       window.removeEventListener("resize", onResize);
       controls.dispose();
       points.geometry.dispose();
+      for (const s of satellites) s.mini.geometry.dispose();
+      for (const h of holes) h.dispose();
       material.dispose();
       renderer.dispose();
       mount.removeChild(renderer.domElement);
       pointsRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Rebuild only the geometry when the galaxy parameters change.
