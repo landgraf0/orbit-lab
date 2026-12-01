@@ -57,3 +57,50 @@ export function createGalaxyGeometry(p: GalaxyParams): THREE.BufferGeometry {
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   return geometry;
 }
+
+export interface SatelliteSpec {
+  params: GalaxyParams;
+  /** Distance from the center of the main galaxy. */
+  orbitRadius: number;
+  /** Starting angle on that orbit, in radians. */
+  orbitAngle: number;
+  /** Orbital speed in radians per second (closer = faster). */
+  orbitSpeed: number;
+  tilt: THREE.Euler;
+  blackHoleSize: number;
+}
+
+const palettes: [string, string][] = [
+  ["#ffd27a", "#ff4f8b"],
+  ["#9cf6ff", "#3b4bff"],
+  ["#ffffff", "#8a5cff"],
+  ["#ffe066", "#ff6b3d"],
+  ["#b8ffb0", "#2fa8ff"],
+  ["#ff9ad5", "#7b2cff"],
+];
+
+/** Small spiral galaxies scattered through the main disk, each orbiting the core. */
+export function createSatellites(main: GalaxyParams, amount = 10): SatelliteSpec[] {
+  return Array.from({ length: amount }, (_, i) => {
+    const [insideColor, outsideColor] = palettes[i % palettes.length];
+    const orbitRadius = main.radius * (0.35 + 0.6 * ((i + Math.random()) / amount));
+    const size = 0.35 + Math.random() * 0.5;
+    return {
+      params: {
+        ...main,
+        count: 6000,
+        radius: size,
+        branches: 2 + Math.floor(Math.random() * 4),
+        spin: (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 4),
+        randomness: 0.25,
+        insideColor,
+        outsideColor,
+      },
+      orbitRadius,
+      orbitAngle: (i / amount) * Math.PI * 2 + Math.random() * 0.4,
+      orbitSpeed: 0.25 / Math.sqrt(orbitRadius),
+      tilt: new THREE.Euler((Math.random() - 0.5) * 1.2, 0, (Math.random() - 0.5) * 1.2),
+      blackHoleSize: size * 0.09,
+    };
+  });
+}
