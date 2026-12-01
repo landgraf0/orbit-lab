@@ -1,0 +1,32 @@
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; background: #05060d; color: #e9ecff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+main { position: relative; height: 100vh; overflow: hidden; }
+
+.scene { position: absolute; inset: 0; }
+
+.hero { position: absolute; top: 48px; left: 48px; max-width: 420px; pointer-events: none; }
+.hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -0.03em; margin: 8px 0 12px; }
+.hero p { color: #a9b0d6; line-height: 1.5; }
+.eyebrow { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; color: #ff8a52 !important; }
+
+.panel { position: absolute; right: 24px; bottom: 24px; width: 260px; padding: 18px; display: grid; gap: 14px;
+  background: rgba(15, 18, 38, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; backdrop-filter: blur(10px); }
+.panel label { display: grid; gap: 6px; font-size: 0.85rem; color: #c7cbea; }
+.panel label span { display: flex; justify-content: space-between; }
+.panel input[type="range"] { width: 100%; accent-color: #ff7a3d; }
+
+.colors { display: flex; gap: 12px; }
+.colors label { display: flex; align-items: center; gap: 8px; }
+.colors input { width: 32px; height: 24px; border: none; background: none; cursor: pointer; }
+
+.actions { display: flex; gap: 8px; }
+.actions button { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06); color: inherit; cursor: pointer; }
+.actions button:hover { background: rgba(255, 122, 61, 0.25); }
+
+@media (max-width: 640px) {
+  .hero { top: 24px; left: 24px; right: 24px; }
+  .panel { left: 16px; right: 16px; width: auto; bottom: 16px; }
+}
