@@ -30,7 +30,7 @@ export default function Home() {
       <section className="hero">
         <p className="eyebrow">Next.js · TypeScript · three.js</p>
         <h1>Orbit Lab</h1>
-        <p>A real-time spiral galaxy with {params.count.toLocaleString("en-US")} particles. Drag to orbit, scroll to zoom.</p>
+        <p>A real-time spiral galaxy with 10 satellite galaxies and supermassive black holes. Drag to orbit, scroll to zoom.</p>
       </section>
 
       <aside className="panel">
