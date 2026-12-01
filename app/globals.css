@@ -30,3 +30,23 @@ main { position: relative; height: 100vh; overflow: hidden; }
   .hero { top: 24px; left: 24px; right: 24px; }
   .panel { left: 16px; right: 16px; width: auto; bottom: 16px; }
 }
+
+.mode-link { position: absolute; left: 48px; bottom: 32px; padding: 10px 16px; border-radius: 999px;
+  background: #ff7a3d; color: #05060d; font-weight: 600; text-decoration: none; }
+.mode-link:hover { background: #ff9a66; }
+
+.hero.small h1 { font-size: clamp(2rem, 4vw, 3rem); }
+
+.hud { position: absolute; right: 24px; top: 24px; display: grid; gap: 10px; padding: 14px 18px; min-width: 220px;
+  background: rgba(15, 18, 38, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; backdrop-filter: blur(10px); }
+.hud div { display: grid; gap: 2px; }
+.hud span { font-size: 0.75rem; color: #a9b0d6; }
+.hud b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+
+.toast { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.95rem; white-space: nowrap; pointer-events: none; }
+
+@media (max-width: 640px) {
+  .mode-link { left: 16px; bottom: auto; top: 200px; }
+  .hud { left: 16px; right: 16px; top: auto; bottom: 16px; }
+}
