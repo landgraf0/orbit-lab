@@ -46,6 +46,7 @@ export default function GalaxyScene({ params, autoRotate }: Props) {
     pointsRef.current = points;
     scene.add(points);
 
+    const clock = new THREE.Clock();
     const pointer = new THREE.Vector2();
     const onPointerMove = (e: PointerEvent) => {
       pointer.x = e.clientX / window.innerWidth - 0.5;
@@ -58,16 +59,43 @@ export default function GalaxyScene({ params, autoRotate }: Props) {
       renderer.setSize(mount.clientWidth, mount.clientHeight);
     };
 
+    // Easter egg: type "bigbang" anywhere to collapse the galaxy and blow it back out.
+    const secret = "bigbang";
+    let typed = "";
+    let bangStart = -1;
+    const onKeyDown = (e: KeyboardEvent) => {
+      typed = (typed + e.key.toLowerCase()).slice(-secret.length);
+      if (typed === secret) bangStart = clock.getElapsedTime();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("resize", onResize);
 
-    const clock = new THREE.Clock();
     let frame = 0;
     const tick = () => {
       const delta = clock.getDelta();
       if (autoRotateRef.current) points.rotation.y += delta * 0.08;
       // Subtle parallax that follows the pointer.
       points.rotation.x += (pointer.y * 0.25 - points.rotation.x) * 0.03;
+
+      if (bangStart >= 0) {
+        const t = clock.getElapsedTime() - bangStart;
+        if (t < 0.6) {
+          // Collapse into a single point while spinning faster and faster.
+          const k = 1 - t / 0.6;
+          points.scale.setScalar(Math.max(k * k, 0.001));
+          points.rotation.y += delta * 12 * (1 - k);
+        } else if (t < 3) {
+          // Explode back out with an elastic overshoot.
+          const u = (t - 0.6) / 2.4;
+          points.scale.setScalar(1 + Math.sin(u * Math.PI * 3) * Math.exp(-u * 4) * 0.6 - Math.exp(-u * 10));
+        } else {
+          points.scale.setScalar(1);
+          bangStart = -1;
+        }
+      }
+
       controls.update();
       renderer.render(scene, camera);
       frame = requestAnimationFrame(tick);
@@ -76,6 +104,7 @@ export default function GalaxyScene({ params, autoRotate }: Props) {
 
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);
       controls.dispose();
