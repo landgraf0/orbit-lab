@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useState } from "react";
 import { defaultGalaxy, type GalaxyParams } from "@/lib/galaxy";
 
@@ -32,6 +33,8 @@ export default function Home() {
         <h1>Orbit Lab</h1>
         <p>A real-time spiral galaxy with 10 satellite galaxies and supermassive black holes. Drag to orbit, scroll to zoom.</p>
       </section>
+
+      <Link className="mode-link" href="/play">Play: become the black hole →</Link>
 
       <aside className="panel">
         {sliders.map((s) => (
