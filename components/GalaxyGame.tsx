@@ -61,7 +61,7 @@ function formatMass(billions: number): string {
 
 export default function GalaxyGame() {
   const mountRef = useRef<HTMLDivElement>(null);
-  const [hud, setHud] = useState<HudState>({ mass: 4, eaten: 0, message: "Move the mouse to steer. Eat the green ones." });
+  const [hud, setHud] = useState<HudState>({ mass: 4, eaten: 0, message: "Steer with WASD, arrow keys or the mouse. Eat the green ones." });
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -181,6 +181,24 @@ export default function GalaxyGame() {
       const r = mount.getBoundingClientRect();
       steer.set(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
     };
+    // Keyboard: WASD or arrow keys. While any is held it overrides the mouse.
+    const keys = new Set<string>();
+    const KEYMAP: Record<string, string> = { w: "up", arrowup: "up", s: "down", arrowdown: "down", a: "left", arrowleft: "left", d: "right", arrowright: "right" };
+    const onKeyDown = (e: KeyboardEvent) => {
+      const k = KEYMAP[e.key.toLowerCase()];
+      if (!k) return;
+      keys.add(k);
+      e.preventDefault();
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      const k = KEYMAP[e.key.toLowerCase()];
+      if (k) keys.delete(k);
+    };
+    const onBlur = () => keys.clear();
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+
     const onResize = () => {
       camera.aspect = mount.clientWidth / mount.clientHeight;
       camera.updateProjectionMatrix();
@@ -211,8 +229,14 @@ export default function GalaxyGame() {
       const dt = Math.min(clock.getDelta(), 0.05);
 
       // Steering: the player stays at the origin, the world slides the other way.
-      const len = Math.min(steer.length(), 1);
-      tmp.set(steer.x, 0, steer.y).normalize().multiplyScalar(len * len * 7);
+      if (keys.size > 0) {
+        const kx = (keys.has("right") ? 1 : 0) - (keys.has("left") ? 1 : 0);
+        const kz = (keys.has("down") ? 1 : 0) - (keys.has("up") ? 1 : 0);
+        tmp.set(kx, 0, kz).normalize().multiplyScalar(7);
+      } else {
+        const len = Math.min(steer.length(), 1);
+        tmp.set(steer.x, 0, steer.y).normalize().multiplyScalar(len * len * 7);
+      }
       velocity.lerp(tmp, 1 - Math.exp(-dt * 4));
       world.position.addScaledVector(velocity, -dt);
 
@@ -331,6 +355,9 @@ export default function GalaxyGame() {
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
       window.removeEventListener("resize", onResize);
       for (const g of [...galaxies]) remove(g);
       shapes.forEach((s) => s.dispose());
